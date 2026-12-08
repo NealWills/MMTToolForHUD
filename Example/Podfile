@@ -1,5 +1,7 @@
 use_frameworks!
 
+# The example app is a debug host for iOS 15+ simulators/devices.
+# MMTToolForHUD itself remains iOS 13+ at the library/podspec layer.
 platform :ios, '15.0'
 
 target 'MMTToolForHUD_Example' do

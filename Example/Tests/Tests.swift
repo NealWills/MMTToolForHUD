@@ -221,6 +221,28 @@ final class MMTToolForHUDTests: XCTestCase {
         wait(for: [expectation], timeout: 3)
     }
 
+    func testLoadingLayoutOnIPadSizedWindow() {
+        let iPadWindow = UIWindow(frame: CGRect(x: 0, y: 0, width: 820, height: 1180))
+        iPadWindow.makeKeyAndVisible()
+
+        MMTToolForHUD.showLoading("Loading on iPad", in: iPadWindow)
+        iPadWindow.layoutIfNeeded()
+
+        let container = iPadWindow.subviews
+            .compactMap { $0 as? MMTToolForHUDContainerView }
+            .first
+        XCTAssertNotNil(container)
+        if let panel = container?.contentView {
+            XCTAssertGreaterThan(panel.bounds.width, 0)
+            XCTAssertGreaterThan(panel.bounds.height, 0)
+            XCTAssertLessThanOrEqual(panel.frame.maxX, iPadWindow.bounds.maxX)
+            XCTAssertLessThanOrEqual(panel.frame.maxY, iPadWindow.bounds.maxY)
+        }
+
+        MMTToolForHUD.dismiss(in: iPadWindow, animated: false)
+        XCTAssertFalse(MMTToolForHUD.isVisible(in: iPadWindow))
+    }
+
     // MARK: - Progress
 
     func testShowAndUpdateProgress() {

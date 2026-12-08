@@ -35,10 +35,10 @@ fully customizable through a single `MMTToolForHUDConfig`.
 
 | Resource | Link |
 |---|---|
-| Latest changelog (0.6.4) | [`Changelogs/0.6.4.md`](Changelogs/0.6.4.md) |
+| Latest changelog (0.6.5) | [`Changelogs/0.6.5.md`](Changelogs/0.6.5.md) |
 | All changelogs (per version) | [`Changelogs/`](Changelogs) |
-| Latest performance report (tag 0.6.4) | [`perf-report-0.6.4.md`](PerformanceReports/perf-report-0.6.4.md) |
-| Latest performance report (machine-readable) | [`perf-report-0.6.4.json`](PerformanceReports/perf-report-0.6.4.json) |
+| Latest performance report (tag 0.6.5) | [`perf-report-0.6.5.md`](PerformanceReports/perf-report-0.6.5.md) |
+| Latest performance report (machine-readable) | [`perf-report-0.6.5.json`](PerformanceReports/perf-report-0.6.5.json) |
 | All performance reports (history) | [`PerformanceReports/`](PerformanceReports) |
 | Latest performance test run log | [`last-run.log`](PerformanceReports/last-run.log) |
 | Unit + performance test suite | [`Example/Tests/Tests.swift`](Example/Tests/Tests.swift) |
@@ -48,6 +48,7 @@ fully customizable through a single `MMTToolForHUDConfig`.
 | Example demo app source | [`Example/MMTToolForHUD/ViewController.swift`](Example/MMTToolForHUD/ViewController.swift) |
 | Performance runner script | [`scripts/run-performance-tests.sh`](scripts/run-performance-tests.sh) |
 | Podspec | [`MMTToolForHUD.podspec`](MMTToolForHUD.podspec) |
+| Swift Package manifest | [`Package.swift`](Package.swift) |
 | License | [`LICENSE`](LICENSE) |
 
 Performance reports are committed to the repository. The filename carries
@@ -71,6 +72,8 @@ implementation.
 | [`MMTToolForHUDContainerView.swift`](MMTToolForHUD/Classes/MMTToolForHUDContainerView.swift) | Internal | Full-window HUD container, touch interception |
 | [`MMTToolForHUDContentView.swift`](MMTToolForHUD/Classes/MMTToolForHUDContentView.swift) | Internal | HUD panel, ring / bar indicator views |
 | [`MMTToolForHUDWindowFinder.swift`](MMTToolForHUD/Classes/MMTToolForHUDWindowFinder.swift) | Internal | UIScene front-window resolution |
+| [`Package.swift`](Package.swift) | Public | Swift Package Manager library and iOS 13 platform definition |
+| [`SceneDelegate.swift`](Example/MMTToolForHUD/SceneDelegate.swift) | Example | Programmatic iPhone / iPad scene setup |
 
 ## Features
 
@@ -88,11 +91,17 @@ implementation.
   text changes never shrink it and the text always stays centered
 - **Thread-safe** — every API can be called from any thread
 - **Automatable** — stable accessibility identifiers for XCUITest / Appium
+- **iPad-ready** — the example app supports iPhone and iPad portrait /
+  landscape orientations
 
 ## Requirements
 
 - iOS 13.0+
 - Swift 5.0+
+
+The CocoaPods library/package remains compatible with iOS 13.0 and later.
+The example app and its simulator builds require iOS 15.0 or later, and the
+example app supports both iPhone and iPad simulators/devices.
 
 ## Installation
 
@@ -102,6 +111,36 @@ the following line to your Podfile:
 ```ruby
 pod 'MMTToolForHUD'
 ```
+
+> **CocoaPods notice:** CocoaPods has stopped receiving new package updates.
+> Please specify the repository path and release tag in `Podfile` when using
+> CocoaPods for the latest version:
+
+```ruby
+pod 'MMTToolForHUD',
+    :git => 'https://github.com/NealWills/MMTToolForHUD.git',
+    :tag => '0.6.5'
+```
+
+### Swift Package Manager
+
+Add MMTToolForHUD in Xcode with **File > Add Package Dependencies**:
+
+```text
+https://github.com/NealWills/MMTToolForHUD.git
+```
+
+Choose the `0.6.5` release, or add the dependency to `Package.swift`:
+
+```swift
+.package(
+    url: "https://github.com/NealWills/MMTToolForHUD.git",
+    from: "0.6.5"
+)
+```
+
+The Swift Package declares iOS 13.0 as its minimum platform. Debugging the
+included example app requires iOS 15.0 or later.
 
 ## Quick start
 
@@ -243,7 +282,7 @@ keyboard-heavy screens if that matters.
 
 | API | Description |
 |---|---|
-| `version` | Library version string (e.g. `"0.6.4"`), kept in sync with the podspec |
+| `version` | Library version string (e.g. `"0.6.5"`), kept in sync with the podspec |
 | `versionDescription` | Release notes: what changed in the current version since the previous release |
 | `showLoading(_:in:)` | Spinner with optional text |
 | `showProgress(_:text:style:in:)` | Bar or ring progress |
@@ -404,7 +443,9 @@ The example app demonstrates every feature with one-tap buttons: toasts in
 all positions with icons, loading with and without text, modal loading,
 status flashes, bar / ring progress with a simulated download, and custom
 colors. An info button in the top-right corner shows the library version
-and its release notes.
+and its release notes. The example app supports iPhone and iPad devices and
+uses `SceneDelegate` to configure its window programmatically, including
+portrait and landscape iPad orientations.
 
 ```bash
 cd Example
@@ -414,13 +455,17 @@ open MMTToolForHUD.xcworkspace
 
 ## Testing
 
-Unit tests (39 specs, see [`Example/Tests/Tests.swift`](Example/Tests/Tests.swift))
-run on the simulator:
+Unit and layout tests in [`Example/Tests/Tests.swift`](Example/Tests/Tests.swift)
+run on iPhone or iPad simulators:
 
 ```bash
 cd Example
 xcodebuild test -workspace MMTToolForHUD.xcworkspace -scheme MMTToolForHUD-Example \
   -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
+
+# Run the same suite on iPad
+xcodebuild test -workspace MMTToolForHUD.xcworkspace -scheme MMTToolForHUD-Example \
+  -destination 'platform=iOS Simulator,name=iPad (A16)'
 ```
 
 ### Performance testing
@@ -430,7 +475,7 @@ Automated benchmarks with budget assertions live in
 runs them and writes JSON + Markdown reports into
 [`PerformanceReports/`](PerformanceReports) (reports are committed to the
 repository as history — see the
-[latest report](PerformanceReports/perf-report-0.6.4.md)):
+[latest report](PerformanceReports/perf-report-0.6.5.md)):
 
 ```bash
 scripts/run-performance-tests.sh          # uses the booted simulator

@@ -40,16 +40,16 @@ public final class MMTToolForHUD {
 
     // MARK: - Version
 
-    /// The current version of the MMTToolForHUD library (e.g. `"0.6.4"`),
+    /// The current version of the MMTToolForHUD library (e.g. `"0.6.5"`),
     /// kept in sync with the podspec.
-    public static let version = "0.6.4"
+    public static let version = "0.6.5"
 
     /// Release notes for the current version: what changed since the
     /// previous release. Kept in sync with the version's release commit.
     public static let versionDescription = """
-        Added configurable HUD and toast shadows, a demo for both shadow \
-        configurations, and complete Appium 4 plus WebdriverIO 10 coverage \
-        for every interactive demo control.
+        Added Swift Package Manager support and iPad-ready example app \
+        configuration, while preserving iOS 13 compatibility for the \
+        MMTToolForHUD library.
         """
 
     // MARK: - Configuration
